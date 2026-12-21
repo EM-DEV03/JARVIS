@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.pyre/
+.pytype/
+.ruff_cache/
+.tox/
+.nox/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Datos generados por el asistente
+.data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Herramientas de desarrollo
+.vscode/*.log
+
+# Windows y otros sistemas operativos
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.lnk
