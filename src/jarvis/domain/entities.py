@@ -26,6 +26,8 @@ from .value_objects import (
 
 
 _METADATA_KEY_PART_PATTERN = re.compile(r"[a-z0-9]+")
+_CAMEL_CASE_BOUNDARY_PATTERN = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+_ACRONYM_BOUNDARY_PATTERN = re.compile(r"(?<=[A-Z])(?=[A-Z][a-z])")
 _SENSITIVE_SINGLE_KEYS = frozenset(
     {
         "authorization",
@@ -50,6 +52,20 @@ _SENSITIVE_KEY_PAIRS = frozenset(
         ("secret", "key"),
     }
 )
+_SENSITIVE_COMPACT_KEYS = frozenset(
+    {
+        "apikey",
+        "apisecret",
+        "authorizationheader",
+        "bearertoken",
+        "clientsecret",
+        "dbpassword",
+        "privatekey",
+        "refreshtoken",
+        "sessiontoken",
+        "userpassword",
+    }
+)
 
 
 def _normalise_utc(
@@ -66,7 +82,9 @@ def _normalise_utc(
 
 
 def _is_sensitive_metadata_key(key: str) -> bool:
-    parts = tuple(_METADATA_KEY_PART_PATTERN.findall(key.casefold()))
+    expanded_key = _ACRONYM_BOUNDARY_PATTERN.sub(" ", key)
+    expanded_key = _CAMEL_CASE_BOUNDARY_PATTERN.sub(" ", expanded_key)
+    parts = tuple(_METADATA_KEY_PART_PATTERN.findall(expanded_key.casefold()))
     if not parts:
         return True
 
@@ -76,6 +94,8 @@ def _is_sensitive_metadata_key(key: str) -> bool:
     if parts[-1] == "count":
         return False
 
+    if "".join(parts) in _SENSITIVE_COMPACT_KEYS:
+        return True
     if any(part in _SENSITIVE_SINGLE_KEYS | {"token"} for part in parts):
         return True
 

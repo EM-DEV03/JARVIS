@@ -14,7 +14,9 @@ un mapping de solo lectura. No se aceptan estructuras anidadas, objetos
 arbitrarios, números no finitos ni claves que representen credenciales. La
 normalización de separadores permite rechazar `API_KEY` y `api-key` sin bloquear
 nombres legítimos de telemetría como `token_count`, `request_count` o
-`password_attempt_count`.
+`password_attempt_count`. La detección separa límites camelCase y también
+reconoce las formas compactas como `apiKey` y `APIKEY` sin aplicar coincidencias
+parciales indiscriminadas.
 
 `Conversation` es el agregado raíz. Mantiene los mensajes en orden, rechaza
 identificadores duplicados y expone una tupla inmutable. `updated_at` nunca
