@@ -50,16 +50,6 @@ _SENSITIVE_KEY_PAIRS = frozenset(
         ("secret", "key"),
     }
 )
-_SENSITIVE_COMPACT_KEYS = frozenset(
-    {
-        "authorizationheader",
-        "apikey",
-        "apisecret",
-        "bearertoken",
-        "clientsecret",
-        "privatekey",
-    }
-)
 
 
 def _normalise_utc(
@@ -80,9 +70,13 @@ def _is_sensitive_metadata_key(key: str) -> bool:
     if not parts:
         return True
 
-    if len(parts) == 1 and parts[0] in _SENSITIVE_SINGLE_KEYS | {"token"}:
-        return True
-    if "".join(parts) in _SENSITIVE_COMPACT_KEYS:
+    # Telemetry counters such as token_count and password_attempt_count are
+    # legitimate metadata. The terminal count component disambiguates them
+    # from credential-bearing fields such as session_token or user_password.
+    if parts[-1] == "count":
+        return False
+
+    if any(part in _SENSITIVE_SINGLE_KEYS | {"token"} for part in parts):
         return True
 
     return any(pair in _SENSITIVE_KEY_PAIRS for pair in zip(parts, parts[1:]))

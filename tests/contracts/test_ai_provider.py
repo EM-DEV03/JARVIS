@@ -38,6 +38,28 @@ class FakeAIProvider:
         return self.response
 
 
+class BlockingFakeAIProvider(FakeAIProvider):
+    """Simulador suspendido para verificar propagación de cancelación."""
+
+    def __init__(self, response: AIResponse) -> None:
+        super().__init__(response)
+        self.started = asyncio.Event()
+        self.release = asyncio.Event()
+
+    async def complete(
+        self,
+        messages: tuple[Message, ...],
+        *,
+        timeout_seconds: float | None = None,
+    ) -> AIResponse:
+        self.started.set()
+        await self.release.wait()
+        return await super().complete(
+            messages,
+            timeout_seconds=timeout_seconds,
+        )
+
+
 def make_message(content: str, role: MessageRole) -> Message:
     return Message.create(role=role, content=content)
 
@@ -63,6 +85,24 @@ def test_provider_receives_ordered_messages_and_timeout() -> None:
     assert response == AIResponse(content="respuesta", model="fake")
     assert provider.received_messages == messages
     assert provider.received_timeout == 12.5
+
+
+def test_provider_cancellation_propagates_as_asyncio_cancelled_error() -> None:
+    async def scenario() -> None:
+        provider = BlockingFakeAIProvider(
+            AIResponse(content="respuesta", model="fake")
+        )
+        task = asyncio.create_task(
+            provider.complete((make_message("espera", MessageRole.USER),))
+        )
+
+        await provider.started.wait()
+        task.cancel()
+
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize(

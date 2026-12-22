@@ -86,7 +86,11 @@ class AIProvider(Protocol):
         *,
         timeout_seconds: float | None = None,
     ) -> AIResponse:
-        """Genera una respuesta; la configuración real vive en infraestructura."""
+        """Genera una respuesta; la configuración real vive en infraestructura.
+
+        Implementations must let ``asyncio.CancelledError`` propagate instead
+        of wrapping cancellation in ``AIProviderError``.
+        """
 
         ...
 

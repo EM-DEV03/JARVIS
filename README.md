@@ -7,7 +7,10 @@ tener pruebas, evidencias y aprobación antes de iniciar el siguiente.
 
 ## Estado actual
 
-La implementación actual corresponde a **D1: fundaciones del proyecto**.
+**D1 está completada.**
+
+**D2 contiene el dominio y los contratos iniciales, y está pendiente de
+auditoría y aprobación.**
 
 D1 incluye:
 
@@ -17,7 +20,22 @@ D1 incluye:
 - documentación inicial de arquitectura y decisiones;
 - una prueba mínima de fundación.
 
-D1 todavía no incluye CLI, memoria, SQLite, proveedor de IA ni conversación.
+D2 incluye las entidades conversacionales, excepciones de dominio, el contrato
+asíncrono `AIProvider`, el contrato `MemoryRepository` y sus pruebas unitarias y
+de contrato.
+
+Los contratos de D2 son interfaces y reglas verificables; todavía no son
+funcionalidades terminadas ni tienen adaptadores concretos.
+
+Todavía no existe:
+
+- un proveedor de IA real;
+- una implementación persistente de memoria;
+- SQLite o FTS5;
+- una CLI funcional;
+- un servicio de aplicación.
+
+D3 aún no ha comenzado.
 
 ## Requisitos
 

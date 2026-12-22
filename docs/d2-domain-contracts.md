@@ -13,7 +13,8 @@ a UTC y metadata escalar. La metadata se copia defensivamente y se expone como
 un mapping de solo lectura. No se aceptan estructuras anidadas, objetos
 arbitrarios, números no finitos ni claves que representen credenciales. La
 normalización de separadores permite rechazar `API_KEY` y `api-key` sin bloquear
-nombres legítimos como `token_count`.
+nombres legítimos de telemetría como `token_count`, `request_count` o
+`password_attempt_count`.
 
 `Conversation` es el agregado raíz. Mantiene los mensajes en orden, rechaza
 identificadores duplicados y expone una tupla inmutable. `updated_at` nunca
@@ -45,6 +46,10 @@ Los resultados deben estar deduplicados y ordenados de forma estable:
 4. UUID de conversación ascendente;
 5. UUID de mensaje ascendente.
 
+Las búsquedas requieren una consulta textual no vacía y un límite entero
+positivo. Los tipos incorrectos producen `TypeError`; una consulta vacía o un
+límite no positivo producen `ValueError`.
+
 La capa de aplicación futura será responsable de seleccionar resultados y
 construir el contexto enviado al proveedor. La persistencia de mensajes
 `system` será una decisión de esa capa.
@@ -55,6 +60,8 @@ construir el contexto enviado al proveedor. La persistencia de mensajes
 - Los contratos se prueban con simuladores definidos exclusivamente en
   `tests/`.
 - Las pruebas no realizan conexiones externas.
+- La cancelación de una operación asíncrona del proveedor se propaga como
+  `asyncio.CancelledError`.
 - Los errores se inspeccionan para confirmar que no filtran datos sensibles.
 - Las pruebas de SQLite, FTS5 y adaptadores reales quedan fuera de D2.
 

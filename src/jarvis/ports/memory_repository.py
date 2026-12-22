@@ -72,7 +72,10 @@ class MemoryRepository(Protocol):
         Los resultados puntuados se ordenan por puntuación descendente, seguidos
         por los no puntuados. Los empates se resuelven por fecha descendente,
         conversation_id ascendente y message_id ascendente. El repositorio no
-        debe inventar una puntuación cuando el motor no la proporciona.
+        debe inventar una puntuación cuando el motor no la proporciona. ``query``
+        debe ser texto no vacío y ``limit`` un entero positivo que no sea bool;
+        los tipos incorrectos producen TypeError y los valores inválidos
+        producen ValueError.
         """
 
         ...

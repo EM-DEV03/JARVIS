@@ -47,6 +47,13 @@ def test_message_makes_a_defensive_metadata_copy() -> None:
         "my_api_key",
         "Secret-Key",
         "access_token",
+        "session_token",
+        "SESSION-TOKEN",
+        "user_password",
+        "db_password",
+        "secret_value",
+        "auth_token",
+        "AUTH.TOKEN",
         "authorization_header",
         "token",
     ],
@@ -61,15 +68,19 @@ def test_message_rejects_normalized_sensitive_metadata_keys(key: str) -> None:
         )
 
 
-def test_message_allows_token_count_metadata_key() -> None:
+@pytest.mark.parametrize(
+    "key",
+    ["token_count", "request_count", "password_attempt_count", "TOKEN-COUNT"],
+)
+def test_message_allows_telemetry_count_metadata_keys(key: str) -> None:
     message = Message.create(
         role=MessageRole.ASSISTANT,
         content="Resultado",
         created_at=utc_timestamp(),
-        metadata={"token_count": 12},
+        metadata={key: 12},
     )
 
-    assert message.metadata["token_count"] == 12
+    assert message.metadata[key] == 12
 
 
 @pytest.mark.parametrize("value", [[], {}, ("nested",), object()])
